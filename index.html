@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Astrape.AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .hidden { display: none; }
+        .product-card-image {
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+        }
+        /* Styles for the cool scrolling animation */
+        .scroll-animate {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+        .scroll-animate.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-teal-100 text-gray-800">
+
+    <div id="app" class="container mx-auto p-4 max-w-7xl">
+        <!-- Header/Navigation Bar -->
+        <header class="bg-white/80 backdrop-blur-lg rounded-lg shadow-md p-4 mb-6 flex justify-between items-center sticky top-4 z-40">
+            <h1 class="text-3xl font-bold text-teal-600 cursor-pointer" onclick="appState.showPage('items')">Astrape.AI</h1>
+            <nav id="nav-links" class="flex items-center space-x-4">
+                <!-- Links will be dynamically inserted here -->
+            </nav>
+        </header>
+
+        <!-- Main content area where pages will be rendered -->
+        <main id="main-content">
+            <!-- Login Page -->
+            <section id="page-login" class="page hidden max-w-md mx-auto bg-white p-8 rounded-lg shadow-md">
+                <h2 class="text-2xl font-bold mb-6 text-center">Login</h2>
+                <form id="login-form">
+                    <div class="mb-4">
+                        <label for="login-email" class="block text-gray-700 mb-2">Email</label>
+                        <input type="email" id="login-email" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all duration-300">
+                    </div>
+                    <div class="mb-6">
+                        <label for="login-password" class="block text-gray-700 mb-2">Password</label>
+                        <input type="password" id="login-password" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all duration-300">
+                    </div>
+                    <button type="submit" class="w-full bg-teal-600 text-white py-2 rounded-lg hover:bg-teal-700 transition-all duration-300 transform hover:scale-105">Login</button>
+                    <p class="text-center mt-4">Don't have an account? <a href="#" onclick="appState.showPage('register')" class="text-teal-600 hover:underline">Sign up</a></p>
+                </form>
+            </section>
+
+            <!-- Register Page -->
+            <section id="page-register" class="page hidden max-w-md mx-auto bg-white p-8 rounded-lg shadow-md">
+                <h2 class="text-2xl font-bold mb-6 text-center">Create Account</h2>
+                <form id="register-form">
+                    <div class="mb-4">
+                        <label for="register-username" class="block text-gray-700 mb-2">Username</label>
+                        <input type="text" id="register-username" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all duration-300">
+                    </div>
+                    <div class="mb-4">
+                        <label for="register-email" class="block text-gray-700 mb-2">Email</label>
+                        <input type="email" id="register-email" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all duration-300">
+                    </div>
+                    <div class="mb-6">
+                        <label for="register-password" class="block text-gray-700 mb-2">Password</label>
+                        <input type="password" id="register-password" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all duration-300">
+                    </div>
+                    <button type="submit" class="w-full bg-teal-600 text-white py-2 rounded-lg hover:bg-teal-700 transition-all duration-300 transform hover:scale-105">Register</button>
+                    <p class="text-center mt-4">Already have an account? <a href="#" onclick="appState.showPage('login')" class="text-teal-600 hover:underline">Login</a></p>
+                </form>
+            </section>
+
+            <!-- Items Listing Page -->
+            <section id="page-items" class="page hidden">
+                <div class="bg-white p-4 rounded-lg shadow-md mb-6">
+                    <h3 class="text-xl font-semibold mb-4">Filter Products</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <input type="text" id="filter-name" placeholder="Item name..." class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all duration-300">
+                        <select id="filter-category" class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all duration-300">
+                            <option value="">All Categories</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Apparel">Cars</option>
+                            <option value="Books">Books</option>
+                        </select>
+                        <input type="number" id="filter-min-price" placeholder="Min Price" class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all duration-300">
+                        <input type="number" id="filter-max-price" placeholder="Max Price" class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-teal-500 transition-all duration-300">
+                    </div>
+                </div>
+                <div id="item-list" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+                    <!-- Item cards will be dynamically inserted here -->
+                </div>
+            </section>
+
+            <!-- Cart Page -->
+            <section id="page-cart" class="page hidden">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h2 class="text-2xl font-bold mb-6">Your Shopping Cart</h2>
+                    <div id="cart-items" class="mb-6">
+                        <!-- Cart items will be dynamically inserted here -->
+                    </div>
+                    <div id="cart-summary" class="text-right border-t pt-4">
+                        <!-- Cart total will be dynamically inserted here -->
+                    </div>
+                    <div id="cart-empty" class="text-center py-8 text-gray-500 hidden">
+                        <p class="text-xl">Your cart is empty.</p>
+                        <button onclick="appState.showPage('items')" class="mt-4 bg-teal-600 text-white py-2 px-4 rounded-lg hover:bg-teal-700 transition-all duration-300">
+                            Continue Shopping
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+             <!-- A simple modal for notifications -->
+            <div id="notification-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+                <div class="bg-white p-6 rounded-lg shadow-xl text-center w-11/12 md:w-1/3">
+                    <p id="notification-message" class="text-lg mb-4"></p>
+                    <button onclick="document.getElementById('notification-modal').classList.add('hidden')" class="bg-teal-600 text-white py-2 px-6 rounded-lg hover:bg-teal-700 transition-all duration-300">OK</button>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+    // --- JAVASCRIPT APPLICATION LOGIC ---
+    
+    // --- MOCK DATABASE & API ---
+    const mockDb = {
+        users: [],
+        items: [
+            { id: 1, name: 'Laptop Pro', category: 'Electronics', price: 1200, stock: 15, imageUrl: 'https://placehold.co/400x400/14b8a6/ffffff?text=Laptop' },
+            { id: 2, name: 'Classic T-Shirt', category: 'Apparel', price: 25, stock: 100, imageUrl: 'https://placehold.co/400x400/34d399/ffffff?text=T-Shirt' },
+            { id: 3, name: 'The Art of Code', category: 'Books', price: 40, stock: 50, imageUrl: 'https://placehold.co/400x400/f59e0b/ffffff?text=Book' },
+            { id: 4, name: 'Wireless Mouse', category: 'Electronics', price: 50, stock: 200, imageUrl: 'https://placehold.co/400x400/14b8a6/ffffff?text=Mouse' },
+            { id: 5, name: 'Denim Jeans', category: 'Apparel', price: 75, stock: 80, imageUrl: 'https://placehold.co/400x400/34d399/ffffff?text=Jeans' },
+            { id: 6, name: 'Sci-Fi Novel', category: 'Books', price: 20, stock: 120, imageUrl: 'https://placehold.co/400x400/f59e0b/ffffff?text=Novel' },
+        ],
+        carts: {},
+        nextUserId: 1,
+    };
+
+    // --- STATE MANAGEMENT & ROUTING ---
+    const appState = {
+        currentPage: '',
+        token: localStorage.getItem('authToken'),
+        cartCount: 0,
+
+        showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.add('hidden'));
+            document.getElementById(`page-${pageId}`).classList.remove('hidden');
+            this.currentPage = pageId;
+            window.scrollTo(0, 0);
+            this.updateNav();
+
+            if (pageId === 'items') api.getItems();
+            if (pageId === 'cart') api.getCart();
+        },
+        
+        updateNav() {
+            const nav = document.getElementById('nav-links');
+            if (this.token) {
+                nav.innerHTML = `
+                    <button onclick="appState.showPage('cart')" class="relative bg-gray-200 px-4 py-2 rounded-lg hover:bg-gray-300 transition-all duration-300">
+                        Cart 
+                        <span id="cart-count-badge" class="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">${this.cartCount}</span>
+                    </button>
+                    <button onclick="auth.logout()" class="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 transition-all duration-300">Logout</button>
+                `;
+                 this.updateCartCount(this.cartCount);
+            } else {
+                nav.innerHTML = `
+                    <button onclick="appState.showPage('login')" class="bg-gray-200 px-4 py-2 rounded-lg hover:bg-gray-300 transition-all duration-300">Login</button>
+                    <button onclick="appState.showPage('register')" class="bg-teal-600 text-white px-4 py-2 rounded-lg hover:bg-teal-700 transition-all duration-300">Sign Up</button>
+                `;
+            }
+        },
+        
+        updateCartCount(count) {
+             this.cartCount = count;
+             const badge = document.getElementById('cart-count-badge');
+             if(badge) {
+                badge.textContent = count;
+                badge.classList.toggle('hidden', count === 0);
+             }
+        },
+
+        showNotification(message) {
+            document.getElementById('notification-message').textContent = message;
+            document.getElementById('notification-modal').classList.remove('hidden');
+        },
+
+        getUserIdFromToken() {
+            if (!this.token) return null;
+            try {
+                return JSON.parse(atob(this.token)).userId;
+            } catch (e) {
+                auth.logout();
+                return null;
+            }
+        }
+    };
+
+    // --- SCROLL ANIMATION LOGIC ---
+    const setupScrollAnimation = () => {
+        const animatedElements = document.querySelectorAll('.scroll-animate');
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.1 });
+
+        animatedElements.forEach(el => observer.observe(el));
+    };
+
+    // --- MOCK API INTERACTION LOGIC ---
+    const api = {
+        async getItems() {
+            await new Promise(res => setTimeout(res, 100));
+            let filteredItems = [...mockDb.items];
+            const name = document.getElementById('filter-name').value;
+            const category = document.getElementById('filter-category').value;
+            const minPrice = document.getElementById('filter-min-price').value;
+            const maxPrice = document.getElementById('filter-max-price').value;
+
+            if (category) filteredItems = filteredItems.filter(item => item.category.toLowerCase() === category.toLowerCase());
+            if (minPrice) filteredItems = filteredItems.filter(item => item.price >= parseFloat(minPrice));
+            if (maxPrice) filteredItems = filteredItems.filter(item => item.price <= parseFloat(maxPrice));
+            if (name) filteredItems = filteredItems.filter(item => item.name.toLowerCase().includes(name.toLowerCase()));
+            
+            renderer.renderItems(filteredItems);
+            // Allow DOM to update before setting up animations on new elements
+            setTimeout(setupScrollAnimation, 0);
+        },
+
+        async getCart() {
+            if (!appState.token) return;
+            const userId = appState.getUserIdFromToken();
+            if (!userId) return;
+            const cart = JSON.parse(localStorage.getItem(`cart_${userId}`)) || [];
+            renderer.renderCart(cart);
+            appState.updateCartCount(cart.length);
+        },
+        
+        async addToCart(itemId, quantity = 1) {
+            if (!appState.token) {
+                appState.showNotification('Please log in to add items to your cart.');
+                appState.showPage('login');
+                return;
+            }
+            const userId = appState.getUserIdFromToken();
+            if (!userId) return;
+
+            const itemToAdd = mockDb.items.find(i => i.id === itemId);
+            if (!itemToAdd) {
+                appState.showNotification('Item not found.');
+                return;
+            }
+            
+            let userCart = JSON.parse(localStorage.getItem(`cart_${userId}`)) || [];
+            const existingCartItem = userCart.find(ci => ci.itemId === itemId);
+
+            if (existingCartItem) {
+                existingCartItem.quantity += quantity;
+            } else {
+                userCart.push({ itemId, quantity, name: itemToAdd.name, price: itemToAdd.price, imageUrl: itemToAdd.imageUrl });
+            }
+            
+            localStorage.setItem(`cart_${userId}`, JSON.stringify(userCart));
+            appState.showNotification('Item added to cart!');
+            appState.updateCartCount(userCart.length);
+        },
+        
+        async removeFromCart(itemId) {
+            if (!appState.token) return;
+            const userId = appState.getUserIdFromToken();
+            if (!userId) return;
+
+            let userCart = JSON.parse(localStorage.getItem(`cart_${userId}`)) || [];
+            userCart = userCart.filter(item => item.itemId !== itemId);
+            localStorage.setItem(`cart_${userId}`, JSON.stringify(userCart));
+            this.getCart();
+        }
+    };
+
+    // --- MOCK AUTHENTICATION LOGIC ---
+    const auth = {
+        async login(email, password) {
+            const user = mockDb.users.find(u => u.email === email && u.password === password);
+            if (user) {
+                const mockTokenPayload = { userId: user.id, email: user.email };
+                appState.token = btoa(JSON.stringify(mockTokenPayload));
+                localStorage.setItem('authToken', appState.token);
+                appState.showPage('items');
+                api.getCart();
+            } else {
+                appState.showNotification('Invalid email or password.');
+                document.getElementById('login-form').reset();
+            }
+        },
+        
+        async register(username, email, password) {
+            if (mockDb.users.find(u => u.email === email)) {
+                appState.showNotification('An account with this email already exists.');
+                return;
+            }
+            const newUser = { id: mockDb.nextUserId++, username, email, password };
+            mockDb.users.push(newUser);
+            appState.showNotification('Registration successful! Please log in.');
+            appState.showPage('login');
+        },
+        
+        logout() {
+            appState.token = null;
+            localStorage.removeItem('authToken');
+            appState.cartCount = 0;
+            appState.showPage('items');
+        }
+    };
+
+    // --- UI RENDERING LOGIC ---
+    const renderer = {
+        renderItems(items) {
+            const container = document.getElementById('item-list');
+            if (items.length === 0) {
+                container.innerHTML = `<p class="text-gray-500 col-span-full text-center py-10">No products found matching your criteria.</p>`;
+                return;
+            }
+            container.innerHTML = items.map(item => `
+                <div class="bg-white rounded-lg shadow-md overflow-hidden transform hover:scale-105 hover:shadow-xl transition-all duration-300 flex flex-col scroll-animate">
+                    <img src="${item.imageUrl}" alt="${item.name}" class="w-full h-48 product-card-image">
+                    <div class="p-6 flex-grow flex flex-col">
+                        <h3 class="text-lg font-semibold mb-2">${item.name}</h3>
+                        <p class="text-gray-500 text-sm mb-4">${item.category}</p>
+                        <div class="mt-auto">
+                            <p class="text-xl font-bold text-teal-600 mb-4">$${item.price}</p>
+                            <button onclick="api.addToCart(${item.id})" class="w-full bg-teal-600 text-white py-2 rounded-lg hover:bg-teal-700 transition-all duration-300 transform hover:scale-105">Add to Cart</button>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        },
+
+        renderCart(cart) {
+            const itemsContainer = document.getElementById('cart-items');
+            const summaryContainer = document.getElementById('cart-summary');
+            const emptyCartMessage = document.getElementById('cart-empty');
+
+            if (cart.length === 0) {
+                itemsContainer.innerHTML = '';
+                summaryContainer.innerHTML = '';
+                emptyCartMessage.classList.remove('hidden');
+                return;
+            }
+
+            emptyCartMessage.classList.add('hidden');
+            let total = 0;
+            itemsContainer.innerHTML = cart.map(item => {
+                total += item.price * item.quantity;
+                return `
+                    <div class="flex items-center justify-between border-b py-4">
+                        <div class="flex items-center space-x-4">
+                            <img src="${item.imageUrl}" alt="${item.name}" class="w-16 h-16 rounded-md object-cover">
+                            <div>
+                                <p class="font-semibold text-lg">${item.name}</p>
+                                <p class="text-gray-600">$${item.price.toFixed(2)} x ${item.quantity}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center space-x-4">
+                            <p class="font-bold text-lg w-24 text-right">$${(item.price * item.quantity).toFixed(2)}</p>
+                            <button onclick="api.removeFromCart(${item.itemId})" class="text-gray-400 hover:text-red-500 font-bold p-2 leading-none rounded-full text-2xl flex items-center justify-center h-8 w-8 transition-colors duration-300">
+                                &times;
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            summaryContainer.innerHTML = `<h3 class="text-xl font-bold">Total: $${total.toFixed(2)}</h3>`;
+        }
+    };
+
+    // --- EVENT LISTENERS ---
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            auth.login(document.getElementById('login-email').value, document.getElementById('login-password').value);
+        });
+
+        document.getElementById('register-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            auth.register(document.getElementById('register-username').value, document.getElementById('register-email').value, document.getElementById('register-password').value);
+        });
+
+        const filters = ['filter-name', 'filter-category', 'filter-min-price', 'filter-max-price'];
+        filters.forEach(id => {
+            const el = document.getElementById(id);
+            const eventType = el.tagName === 'SELECT' ? 'change' : 'input';
+            el.addEventListener(eventType, () => api.getItems());
+        });
+
+        if (appState.token) {
+            api.getCart();
+        }
+        appState.showPage('items');
+    });
+    </script>
+</body>
+</html>
+
